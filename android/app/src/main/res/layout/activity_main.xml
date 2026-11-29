@@ -8,6 +8,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="24dp">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -15,50 +16,167 @@
             android:textColor="#B7C2FF"
             android:textStyle="bold"
             android:textSize="12sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="20dp"
             android:text="Dünyanın sesini Türkçeye çevir."
             android:textColor="#FFFFFF"
-            android:textSize="32sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
+
         <TextView
-            android:id="@+id/connectionStatus"
+            android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="Google Play bağlantısı hazırlanıyor…"
-            android:textColor="#A5AEC2"
-            android:textSize="14sp" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
-            android:text="Dakika paketleri"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/catalogStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Paketler Play Console ürünleri tanımlandığında burada listelenecek."
-            android:textColor="#A5AEC2"
-            android:textSize="14sp" />
+            android:layout_marginTop="14dp"
+            android:textColor="#FFB38A"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- Giriş -->
         <LinearLayout
-            android:id="@+id/productList"
+            android:id="@+id/authSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical" />
+            android:layout_marginTop="24dp"
+            android:orientation="vertical">
+            <EditText
+                android:id="@+id/emailInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="E-posta"
+                android:inputType="textEmailAddress"
+                android:autofillHints="emailAddress"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7D869C" />
+            <EditText
+                android:id="@+id/passwordInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Şifre (en az 6 karakter)"
+                android:inputType="textPassword"
+                android:autofillHints="password"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7D869C" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/loginButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Giriş yap" />
+                <Button
+                    android:id="@+id/signupButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="Kayıt ol" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Hesap ve dublaj -->
+        <LinearLayout
+            android:id="@+id/accountSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/accountText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#A5AEC2"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/walletText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+            <CheckBox
+                android:id="@+id/consentCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Bu videoyu kullanma hakkım var ve videodaki kişilerin seslerinin dublajlanmasına izinleri var."
+                android:textColor="#A5AEC2"
+                android:textSize="13sp" />
+            <Button
+                android:id="@+id/pickVideoButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Video seç ve Türkçe dublajla" />
+            <ProgressBar
+                android:id="@+id/jobProgress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:max="100"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/jobText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="#A5AEC2"
+                android:textSize="14sp" />
+            <Button
+                android:id="@+id/openResultButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Dublajlı videoyu aç"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="Dakika paketleri"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/catalogStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Google Play bağlantısı hazırlanıyor…"
+                android:textColor="#A5AEC2"
+                android:textSize="14sp" />
+            <LinearLayout
+                android:id="@+id/productList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+            <Button
+                android:id="@+id/logoutButton"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Çıkış yap"
+                android:textColor="#B7C2FF" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Ücretsiz kullanım: her ay 10 dakika. Satın alınan dakikalar hesabına tanımlanır ve web ile Android'de ortak kullanılır."
-            android:textColor="#A5AEC2"
-            android:textSize="13sp" />
+            android:text="Her ay 10 dakika ücretsiz. Ücretsiz kullanımda video en fazla 5 dakika olabilir. Video süresi yukarı yuvarlanarak dakikandan düşülür, dublaj başarısız olursa dakikan iade edilir. Seçtiğin video dublaj için sunucuya yüklenir."
+            android:textColor="#7D869C"
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
