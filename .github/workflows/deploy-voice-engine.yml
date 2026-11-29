@@ -1,0 +1,35 @@
+name: Deploy DUB LAJ voice engine to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "voice-engine/**"
+      - ".github/workflows/deploy-voice-engine.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Push voice engine to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+        run: |
+          set -e
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_ID" ]; then
+            echo "Missing HF_TOKEN or HF_SPACE_ID repository secrets."
+            exit 1
+          fi
+          cd voice-engine
+          git init
+          git config user.name "DUB LAJ Deploy"
+          git config user.email "deploy@dub-laj.invalid"
+          git add .
+          git commit -m "Deploy DUB LAJ Turkish voice engine"
+          git branch -M main
+          git remote add space "https://hf_user:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_ID"
+          git push --force space main

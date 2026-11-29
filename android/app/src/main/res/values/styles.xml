@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.DubLaj" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#788AFF</item>
+        <item name="colorPrimaryVariant">#5367D8</item>
+        <item name="colorSecondary">#FF9B69</item>
+        <item name="android:statusBarColor">#0B0E18</item>
+        <item name="android:navigationBarColor">#0B0E18</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

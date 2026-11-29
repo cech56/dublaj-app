@@ -1,0 +1,4 @@
+gradio>=5.20,<6
+spaces>=0.30
+pocket-tts-turkish
+numpy
