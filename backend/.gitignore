@@ -2,3 +2,5 @@ __pycache__/
 .venv/
 uploads/
 .env
+__pycache__/
+.pytest_cache/

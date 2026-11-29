@@ -3,6 +3,7 @@ import ipaddress
 import os
 import re
 import json
+import math
 import threading
 import shutil
 import socket
@@ -11,16 +12,18 @@ from urllib.parse import parse_qs, quote, urlencode, urlparse, urlunparse
 from uuid import uuid4
 
 import requests
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, HttpUrl
 
-from app.wallet import router as wallet_router, init_wallet_db
-from app.auto_dub import process_video
+from app.wallet import router as wallet_router, init_wallet_db, charge_minutes, current_user_id, refund_job, run_with_session
+from app.billing import router as billing_router
+from app.auto_dub import process_video, _media_duration
 
 app = FastAPI(title="DUB LAJ API", version="0.5.0")
 app.include_router(wallet_router)
+app.include_router(billing_router)
 
 
 @app.on_event("startup")
@@ -102,10 +105,17 @@ def run_auto_dub(job_id, video_path, folder):
             })
             _save_job(job_id)
     except Exception as exc:
+        refunded = False
+        user_id = JOBS.get(job_id, {}).get("user_id")
+        if user_id:
+            try:
+                refunded = run_with_session(refund_job, user_id, job_id)
+            except Exception:
+                refunded = False
         with JOBS_LOCK:
             JOBS[job_id].update({
                 "status": "failed", "stage": "failed", "progress": 0,
-                "message": str(exc)[:1200]
+                "message": str(exc)[:1200], "refunded": refunded
             })
             _save_job(job_id)
 
@@ -231,11 +241,23 @@ def _download_remote_video(source_url, destination):
         return suffix
 
 
-def _create_job(video_path, folder, background_tasks):
-    job_id = str(uuid4())
+def _charge_for_video(job_id, video_path, folder, user_id):
+    """Charge whole minutes (rounded up) before processing; delete the upload if it fails."""
+    try:
+        minutes = max(1, math.ceil(_media_duration(video_path) / 60))
+        charge = run_with_session(charge_minutes, user_id, minutes, job_id)
+    except Exception:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    return minutes, charge
+
+
+def _create_job(job_id, video_path, folder, background_tasks, user_id):
+    minutes, charge = _charge_for_video(job_id, video_path, folder, user_id)
     with JOBS_LOCK:
         JOBS[job_id] = {
-            "id": job_id, "status": "processing", "stage": "queued", "progress": 2,
+            "id": job_id, "user_id": user_id, "status": "processing", "stage": "queued", "progress": 2,
+            "charged_minutes": minutes, "free_minutes": charge.get("free_minutes"), "paid_minutes": charge.get("paid_minutes"),
             "message": "Video alındı. Konuşmalar otomatik algılanacak, çevrilecek ve dublajlanacak."
         }
         _save_job(job_id)
@@ -265,7 +287,7 @@ def pipeline():
 
 
 @app.post("/api/jobs/from-url")
-def create_job_from_url(payload: UrlJobRequest, background_tasks: BackgroundTasks):
+def create_job_from_url(payload: UrlJobRequest, background_tasks: BackgroundTasks, user_id: str = Depends(current_user_id)):
     original_url = str(payload.url)
     try:
         source_url, source_name = _resolve_source_url(original_url)
@@ -279,7 +301,7 @@ def create_job_from_url(payload: UrlJobRequest, background_tasks: BackgroundTask
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)
             raise
-        job = _create_job(video_path, folder, background_tasks)
+        job = _create_job(job_id, video_path, folder, background_tasks, user_id)
         job["source"] = source_name
         job["message"] = f"{source_name} bağlantısından video alındı. Otomatik dublaj başlıyor."
         return job
@@ -295,7 +317,7 @@ def create_job_from_url(payload: UrlJobRequest, background_tasks: BackgroundTask
 
 
 @app.post("/api/jobs/auto")
-async def upload_for_auto_dub(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
+async def upload_for_auto_dub(background_tasks: BackgroundTasks, file: UploadFile = File(...), user_id: str = Depends(current_user_id)):
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in VIDEO_EXTENSIONS:
         raise HTTPException(400, "Desteklenmeyen video formatı.")
@@ -316,7 +338,7 @@ async def upload_for_auto_dub(background_tasks: BackgroundTasks, file: UploadFil
         raise
     finally:
         await file.close()
-    return _create_job(video_path, folder, background_tasks)
+    return _create_job(job_id, video_path, folder, background_tasks, user_id)
 
 
 @app.get("/api/jobs/{job_id}")
